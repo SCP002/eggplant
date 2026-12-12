@@ -20,7 +20,7 @@ export default defineConfig({
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 2 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: "html",
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
@@ -72,14 +72,14 @@ export default defineConfig({
 
   webServer: [
     {
-      cwd: "/workspace",
+      cwd: "..",
       command: "cd backend && npx tsx e2e_server.ts",
       url: "http://127.0.0.1:8000",
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },
     {
-      cwd: "/workspace",
+      cwd: "..",
       command: "cd frontend && npm run dev -- --host 0.0.0.0 --port 3000",
       url: "http://127.0.0.1:3000",
       reuseExistingServer: !process.env.CI,
