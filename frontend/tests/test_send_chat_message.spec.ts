@@ -26,15 +26,15 @@ test("send chat message", async ({ page, request: apiRequest }) => {
   // correct room immediately.
   await page.goto(`http://localhost:3000/rooms/${roomId}`)
 
-  // Wait for textarea to be visible
-  const textarea = page.getByPlaceholder("Type a message...")
-  await expect(textarea).toBeVisible({ timeout: 5000 })
+  const editor = page.getByRole("textbox")
+  await expect(editor).toBeVisible({ timeout: 15_000 })
 
   const testMessage = "Hello from Playwright " + Date.now()
 
-  await textarea.fill(testMessage)
+  await editor.click()
+  await page.keyboard.type(testMessage)
 
-  const sendBtn = page.getByRole("button", { name: "Send" })
+  const sendBtn = page.getByRole("button", { name: "Send message" })
   await expect(sendBtn).toBeEnabled()
   await sendBtn.click()
 
@@ -67,29 +67,29 @@ test("reply to message", async ({ page, request: apiRequest }) => {
 
   await page.goto(`http://localhost:3000/rooms/${roomId}`)
 
-  const textarea = page.getByPlaceholder("Type a message...")
-  await expect(textarea).toBeVisible({ timeout: 5000 })
+  const editor = page.getByRole("textbox")
+  await expect(editor).toBeVisible({ timeout: 15_000 })
 
   const parentMessage = "Parent message " + Date.now()
-  await textarea.fill(parentMessage)
-  await page.getByRole("button", { name: "Send" }).click()
+  await editor.click()
+  await page.keyboard.type(parentMessage)
+  await page.getByRole("button", { name: "Send message" }).click()
   await expect(page.getByText(parentMessage, { exact: true })).toBeVisible({
     timeout: 5000,
   })
 
-  const replyButton = page
-    .getByRole("button", { name: "Reply to message" })
-    .first()
-  await replyButton.click()
-
-  const replyMessage = "Reply message " + Date.now()
-  await textarea.fill(replyMessage)
-  await page.getByRole("button", { name: "Send" }).click()
-
-  await expect(page.getByText(replyMessage, { exact: true })).toBeVisible({
+  await page.getByRole("button", { name: "Message actions" }).last().click()
+  await page.getByRole("menuitem", { name: "Reply", exact: true }).click()
+  await expect(page.getByText("Replying to", { exact: false })).toBeVisible({
     timeout: 5000,
   })
-  await expect(page.getByText("Replying to", { exact: false })).toBeVisible({
+
+  const replyMessage = "Reply message " + Date.now()
+  await editor.click()
+  await page.keyboard.type(replyMessage)
+  await page.getByRole("button", { name: "Send message" }).click()
+
+  await expect(page.getByText(replyMessage, { exact: true })).toBeVisible({
     timeout: 5000,
   })
 })

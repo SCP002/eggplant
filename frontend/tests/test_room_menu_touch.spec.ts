@@ -6,7 +6,14 @@ import {
   test,
 } from "@playwright/test"
 
-test.use({ ...devices["Pixel 5"] })
+const pixel5 = devices["Pixel 5"]
+test.use({
+  userAgent: pixel5.userAgent,
+  viewport: pixel5.viewport,
+  deviceScaleFactor: pixel5.deviceScaleFactor,
+  isMobile: pixel5.isMobile,
+  hasTouch: pixel5.hasTouch,
+})
 test.setTimeout(120_000)
 // Touch emulation (hasTouch/isMobile) is only supported in Chromium.
 test.skip(({ browserName }) => browserName !== "chromium")

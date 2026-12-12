@@ -25,8 +25,7 @@ test("call button is hidden in the General room and shown in normal rooms", asyn
 
   // The General room must not offer a call button.
   await page.goto(`http://localhost:3000/rooms/${generalRoomId}`)
-  const textarea = page.getByPlaceholder("Type a message...")
-  await expect(textarea).toBeVisible({ timeout: 5000 })
+  await expect(page.getByRole("textbox")).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTitle("Start voice call")).toHaveCount(0)
 
   // A normal room must show the call button in the header.
